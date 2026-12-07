@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exercices de caisse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=IBM+Plex+Mono:wght@400;600&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* VOICE: atelier de classe, clair et vivant, sérieux sur les calculs
+   IDEA: une caisse enregistreuse : afficheur LED, touches, ticket thermique
+   PICTURE: le ticket de l'exercice + l'afficheur qui tire au sort l'élève
+   COLOUR and TYPE: carrosserie anthracite, papier thermique, rouge LED, jaune étiquette promo ; Archivo, Plex Mono, VT323
+   LAYOUT: bande caisse pleine largeur (afficheur, touches, ticket | exercice), puis classe, série imprimable, repères */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111215);--ink:light-dark(#17181b,#ecebe6);--mut:light-dark(#5b5e66,#a5a7ae);--line:light-dark(#e2e0d9,#2b2d33);--card:light-dark(#f5f4ef,#191a1e);--body:#23262c;--paper:#fffdf5;--red:#e63228;--sti:#ffd400;--ok:#0f8a4a;--ko:#c2261d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.05;text-wrap:balance;margin:0}h2{font-size:clamp(26px,3.4vw,36px);font-weight:800}
+button,select,input,textarea{font:inherit;font-size:16px}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sti);outline-offset:2px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+
+<style>
+.reg{background:var(--body);color:#f1f0ec}
+.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;margin-bottom:18px}
+.top h1{font-size:clamp(32px,5vw,48px);font-weight:800}
+.top p{margin:0;color:#b9bbc2;max-width:60ch}
+.led{background:#0b0b0c;border-radius:14px;padding:14px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;align-items:center;box-shadow:inset 0 3px 0 #000,0 1px 0 #3a3d44;border:2px solid #121315}
+.led small{grid-column:1/-1;font:600 13px 'IBM Plex Mono',monospace;color:#8c2a24}
+.ledn{font:clamp(36px,6vw,64px)/1 VT323,monospace;color:#ff4a3d;text-shadow:0 0 12px #ff3b2f88;overflow-wrap:anywhere}
+.ledn.pop{animation:pop .5s}@keyframes pop{40%{transform:scale(1.06);color:#ffd2cc}}
+.ledr{font:clamp(26px,3.4vw,38px)/1 VT323,monospace;color:#ff4a3d;text-align:right;white-space:nowrap}
+.ledr span{display:block;color:var(--sti);text-shadow:0 0 10px #ffd40066}
+.keys{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0;align-items:center}
+.seg{display:flex;background:#16181c;border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;color:#d6d7dc;min-height:44px;padding:0 14px;border-radius:9px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--sti);color:#1a1a1a}
+.keys select{min-height:48px;border-radius:10px;border:0;padding:0 12px;background:#16181c;color:#f1f0ec;max-width:100%}
+.k{min-height:48px;padding:0 18px;border-radius:10px;border:0;background:linear-gradient(#f3f2ee,#d8d7d2);color:#1d1e21;font-weight:800;box-shadow:0 4px 0 #8d8c88,0 6px 10px #0006;transition:transform .08s}
+.k:active{transform:translateY(3px);box-shadow:0 1px 0 #8d8c88}
+.k.r{background:linear-gradient(#ff5a4f,#d42b21);color:#fff;box-shadow:0 4px 0 #8f1a13,0 6px 10px #0006}
+.stage{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+.tkw{filter:drop-shadow(0 10px 18px #0007)}
+.tk{background:var(--paper);color:#1c1c1c;font:15px/1.45 'IBM Plex Mono',monospace;padding:20px 20px 34px;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%}
+.tk-h{text-align:center;border-bottom:1px dashed #999;padding-bottom:10px;margin-bottom:8px}.tk-h b{display:block;font-size:17px;text-transform:uppercase}.tk-h span{font-size:13px;color:#555}
+.tr{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.tr span:last-child{white-space:nowrap;text-align:right}
+.tr small{display:block;font-size:13px;color:#666}
+.tr.tot{border-top:1px dashed #999;margin-top:6px;padding-top:8px;font-weight:600;font-size:16px}
+.tk table{font-size:14px}.tk th,.tk td{padding:4px 4px;border-bottom:1px dotted #bbb;text-align:right;white-space:nowrap}.tk th:first-child,.tk td:first-child{text-align:left}
+.tk-f{text-align:center;font-size:13px;color:#666;margin-top:12px;border-top:1px dashed #999;padding-top:8px}
+.tk-t{font-weight:600;text-align:center;margin:12px 0 4px;font-size:14px}
+.exo{background:var(--bg);color:var(--ink);border-radius:16px;padding:clamp(18px,2.4vw,28px)}
+.exo h3{font-size:clamp(22px,2.6vw,28px);margin:6px 0 10px}
+.badge{display:inline-block;background:var(--sti);color:#1a1a1a;font-weight:800;padding:2px 10px;border-radius:6px;transform:rotate(-2deg)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:0;list-style:none;font-size:14px}
+.tags li{border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--mut)}.tags b{color:var(--ink)}
+.exo ol{padding-left:1.4em}.exo li{margin:6px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.row input{min-height:46px;border:2px solid var(--line);border-radius:10px;padding:0 12px;width:11em;background:var(--bg);color:var(--ink)}
+.b2{min-height:46px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:700}
+.b2.ok{border-color:var(--ok);color:var(--ok)}.b2.ko{border-color:var(--ko);color:var(--ko)}
+#chk.ok{color:var(--ok);font-weight:700}#chk.ko{color:var(--ko);font-weight:700}
+.cor{background:var(--card);border-left:4px solid var(--red);border-radius:8px;padding:12px 16px 12px 2.2em;margin-top:14px}
+.cor li{margin:8px 0}.ch i{font-style:normal;color:var(--red);font-size:14px}
+.hint{background:var(--sti);color:#1a1a1a;border-radius:8px;padding:6px 12px;font-weight:600}
+.tray{background:var(--card);border-radius:12px;padding:14px;margin-top:14px}.tray p{margin:0 0 8px}
+.tb,.tout,.mon{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.mon{margin:10px 0}
+.tout{min-height:64px;margin-top:10px;border:2px dashed var(--line);border-radius:10px;padding:6px}.tsum{margin-left:8px;font-size:18px}
+.mb{border:0;background:none;padding:3px;min-height:44px;border-radius:10px;color:inherit}.mb:active{transform:scale(.93)}.mb:disabled{opacity:.25;cursor:not-allowed}
+.cn{display:inline-grid;place-items:center;width:50px;height:50px;border-radius:50%;font:800 13px Archivo,sans-serif;color:#3b2a00;background:radial-gradient(circle at 35% 30%,#fff1a8,#d6a21e 70%,#a7760b);box-shadow:inset 0 -3px 0 #0003,0 2px 4px #0003;white-space:nowrap}
+.c200,.c100{width:56px;height:56px}.c100{background:radial-gradient(circle,#ececec 0 54%,#d6a21e 56%)}.c200{background:radial-gradient(circle,#e0b030 0 54%,#dcdcdc 56%)}.c20{width:46px;height:46px}.c10{width:42px;height:42px;font-size:12px}
+.bn{display:inline-grid;place-items:center;width:88px;height:48px;border-radius:5px;font:800 16px Archivo,sans-serif;color:#fff;box-shadow:inset 0 0 0 3px #ffffff40,0 2px 4px #0003;white-space:nowrap}
+.b5{background:#7f858f}.b10{background:#c4463c}.b20{background:#3a6db5}.b50{background:#de7c25}.b100{background:#3f9a5a}
+.tout .cn{width:38px;height:38px;font-size:11px}.tout .bn{width:62px;height:34px;font-size:13px}
+.note{font-size:13px;color:var(--mut)}
+</style>
+<section class="reg band">
+<div class="wrap">
+  <header class="top">
+    <h1>À la caisse !</h1>
+    <p>Co-intervention CAP · Vente × Maths : des exercices de caisse courts, sur 3 niveaux, avec un coup de pouce, un tiroir-caisse à manipuler et le tirage au sort des élèves.</p>
+  </header>
+  <div class="led" aria-live="polite">
+    <small id="ledLbl">AFFICHEUR CLIENT · TIRAGE AU SORT</small>
+    <div class="ledn" id="ledName">Prêts ?</div>
+    <div class="ledr"><span id="ledLvl">★☆☆</span><b id="ledTime">00:00</b></div>
+  </div>
+  <div class="keys" role="group" aria-label="Commandes">
+    <div class="seg" id="lvl" role="group" aria-label="Niveau">
+      <button data-l="1" aria-pressed="false">★ Je débute</button><button data-l="2" aria-pressed="false">★★ Je progresse</button><button data-l="3" aria-pressed="false">★★★ Je maîtrise</button><button data-l="0" aria-pressed="true">Au hasard</button>
+    </div>
+    <select id="type" aria-label="Type d'exercice"></select>
+    <button class="k r" id="bAll">Tirer élève + exercice</button>
+    <button class="k" id="bStu">Tirer un élève</button>
+    <button class="k" id="bDuo">Binôme caissier / client</button>
+    <button class="k" id="bEx">Nouvel exercice</button>
+  </div>
+  <div class="stage">
+    <div class="tkw" id="tk"></div>
+    <article class="exo" id="exo"></article>
+  </div>
+</div>
+</section>
+
+<style>
+.cl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(20px,4vw,48px)}
+@media(max-width:800px){.cl{grid-template-columns:minmax(0,1fr)}}
+.cl h2{margin-bottom:8px}.cl h3{font-size:19px;margin:20px 0 8px}
+textarea{width:100%;min-height:220px;border:2px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);color:var(--ink);resize:vertical}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{width:22px;height:22px;accent-color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0;list-style:none}
+.chips li{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
+.chips li.done{text-decoration:line-through;color:var(--mut)}
+.sc th,.sc td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}.sc th:first-child,.sc td:first-child{text-align:left}
+.sc th{font-size:14px;color:var(--mut);font-weight:600}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;min-width:60px}.bar i{display:block;height:100%;background:var(--ok)}
+</style>
+<section class="band" id="classe">
+<div class="wrap cl">
+  <div>
+    <h2>La classe</h2>
+    <p class="note">Un prénom par ligne. La liste reste enregistrée dans ce navigateur. (Prénoms d'exemple à remplacer.)</p>
+    <textarea id="names" aria-label="Liste des élèves" spellcheck="false"></textarea>
+    <label class="chk"><input type="checkbox" id="norep" checked> Sans remise : chaque élève passe une fois avant un nouveau tour</label>
+    <div class="row"><button class="b2" id="rTir">Recommencer le tirage</button><span class="note" id="poolInfo"></span></div>
+  </div>
+  <div>
+    <h3 style="margin-top:0">Ordre de passage</h3>
+    <ul class="chips" id="hist"><li>Personne n'est encore passé.</li></ul>
+    <h3>Suivi des réussites</h3>
+    <div class="scroll"><table class="sc"><thead><tr><th>Élève</th><th>Réussi</th><th>À revoir</th><th>Taux</th></tr></thead><tbody id="scores"></tbody></table></div>
+    <div class="row"><button class="b2" id="rSc">Effacer le suivi</button></div>
+  </div>
+</div>
+</section>
+
+<style>
+#serie{background:var(--card)}
+.sg{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:14px 0 20px}
+.sg label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.sg select{min-height:46px;border-radius:10px;border:2px solid var(--line);padding:0 10px;background:var(--bg);color:var(--ink)}
+.sx{background:var(--bg);border-radius:14px;padding:18px;margin-bottom:16px;break-inside:avoid}
+.sx h4{margin:0 0 6px;font-size:18px}.sx .tk{max-width:420px;margin:10px 0;-webkit-mask:none;mask:none;border:1px solid #ccc;padding-bottom:16px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:16px}
+.sgrid .sx{margin:0}
+#sCor h3{margin:28px 0 12px;font-size:24px}
+@media print{body>*:not(#serie){display:none!important}#serie{background:#fff;padding:0}.noprint{display:none!important}.sx{border:1px solid #bbb}#sCor{break-before:page}.tk{background:#fff}}
+</style>
+<section class="band" id="serie">
+<div class="wrap">
+  <h2>Série pour toute la classe</h2>
+  <p class="note noprint" style="max-width:70ch">Une feuille d'exercices toute prête, avec le corrigé à la suite. Si l'aperçu bloque l'impression, ouvrez le fichier .html dans votre navigateur et utilisez Ctrl + P : seule la série est imprimée.</p>
+  <div class="sg noprint">
+    <label>Niveau<select id="sLvl"><option value="0">Mélange</option><option value="1">★ Je débute</option><option value="2">★★ Je progresse</option><option value="3">★★★ Je maîtrise</option></select></label>
+    <label>Nombre<select id="sN"><option>4</option><option selected>6</option><option>8</option><option>10</option></select></label>
+    <button class="b2" id="sGo">Générer la série</button>
+    <button class="b2" id="sPr">Imprimer</button>
+    <span class="note" id="sMsg"></span>
+  </div>
+  <div id="sOut"></div>
+</div>
+</section>
+
+<style>
+#reperes ul{padding-left:1.2em;max-width:75ch}#reperes li{margin:10px 0}#reperes a{color:var(--red)}
+</style>
+<section class="band" id="reperes">
+<div class="wrap">
+  <h2>Repères pro utilisés dans les exercices</h2>
+  <ul>
+    <li><b>Plafond des espèces :</b> un particulier qui paie un professionnel en espèces est limité à 1 000 €. Source : <a href="https://www.justice.fr/fiche/paiement-especes">justice.fr / Service-Public, fiche « Paiement en espèces », mise à jour le 06/02/2026</a>.</li>
+    <li><b>Plus de 50 pièces :</b> le commerçant peut refuser un paiement réglé avec plus de 50 pièces (sauf au Trésor public). Source : <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F10999">Service-Public.fr, F10999, vérifié le 26/06/2026</a>.</li>
+    <li><b>Refus des espèces :</b> sauf motif valable (fausse monnaie, billets en mauvais état, devise étrangère…), le professionnel qui refuse les espèces risque une amende de 150 €. Source : <a href="https://entreprendre.service-public.gouv.fr/vosdroits/F22929">Entreprendre.Service-Public.fr, F22929</a>.</li>
+  </ul>
+  <p class="note">Les enseignes, articles et prix des exercices sont fictifs et tirés au hasard. Les montants sont choisis pour rester simples et tomber juste.</p>
+</div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const P=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>b?gcd(b,a%b):a, lcm=(a,b)=>a*b/gcd(a,b);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const E=c=>(c<0?'−':'')+(Math.abs(c)/100).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const N=(x,d=0)=>x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:3});
+const rp=(a,b,s=10)=>Math.max(s,Math.round(R(a,b)/s)*s);
+const DV=[5000,2000,1000,500,200,100,50,20,10,5,2,1];
+const vl=v=>v>=100?(v/100)+' €':v+' c';
+const unit=(v,n)=>`${n} ${v>=500?'billet':'pièce'}${n>1?'s':''} de ${vl(v)}`;
+const dec=(c,ex=[])=>{const o=[];for(const v of DV){if(ex.includes(v))continue;const n=Math.floor(c/v);if(n){o.push([v,n]);c-=n*v}}return o};
+const dtxt=d=>d.map(([v,n])=>unit(v,n)).join(' + ')||'rien';
+const cnt=d=>d.reduce((a,[,n])=>a+n,0);
+const compl=(t,d)=>{let cur=t,s=`<span class="ch">${E(t)}`;for(const [v,n] of [...d].reverse())for(let i=0;i<n;i++){cur+=v;s+=` <i>+${vl(v)}</i> ${E(cur)}`}return s+'</span>'};
+const today=new Date().toLocaleDateString('fr-FR');
+const tk=(shop,body,f='Merci de votre visite')=>`<div class="tk"><div class="tk-h"><b>${shop}</b><span>${today} · Caisse 2</span></div>${body}<div class="tk-f">${f}</div></div>`;
+const row=(l,r,c='')=>`<div class="tr ${c}"><span>${l}</span><span>${r}</span></div>`;
+const tbl=(h,rows)=>`<table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const alloc=t=>{const c={};let r=t;for(const d of [5000,2000,1000,500]){const n=R(0,Math.floor(r/d*0.5));c[d]=n;r-=n*d}for(const d of [200,100]){const n=R(0,Math.min(20,Math.floor(r/d*0.5)));c[d]=n;r-=n*d}for(const d of DV){const n=Math.floor(r/d);c[d]=(c[d]||0)+n;r-=n*d}return c};
+const csum=c=>DV.reduce((a,d)=>a+(c[d]||0)*d,0);
+const ctable=(c,blank)=>tbl(['Valeur','Nombre','Montant'],DV.filter(d=>c[d]).map(d=>[vl(d),c[d],blank?'……':E(c[d]*d)]).concat([['<b>Total</b>','',blank?'……':E(csum(c))]]));
+const cLines=c=>DV.filter(d=>c[d]).map(d=>`${c[d]} × ${vl(d)} = ${E(c[d]*d)}`).join(' ; ');
+
+const P1=[['Cahier',[200,250,300]],['Stylo',[100,150]],['Baguette',[100,150]],["Bouteille d'eau",[100,150]],['Pain au chocolat',[150,200]],['Paquet de gâteaux',[200,250,300]],['Gourde',[500,800,1000]],['Casquette',[1000,1200,1500]],['Chaussettes',[300,500]],['Classeur',[300,400,500]]];
+const P2=[['Cahier',190,390],['Stylo',90,190],['Yaourts × 4',150,290],['Paquet de pâtes',90,190],["Jus d'orange",140,290],['Gâteaux',180,350],['Savon',150,320],['Brosse à dents',190,390],['Chaussettes',290,690],['Coque de téléphone',790,1490]];
+const BIG=[['T-shirt',[1000,1500,2000]],['Casquette',[1200,1600,2000]],['Sac à dos',[2000,3000,4000]],['Jean',[4000,5000,6000]],['Baskets',[6000,8000]],['Écouteurs',[2000,2500,4000]]];
+const FRUITS=['Pommes','Tomates','Bananes','Clémentines','Carottes','Poires'];
+const SHOPS=['Le Comptoir Urbain','Supérette Les Halles','Sport & Co','Bazar du Centre'];
+const bill=x=>[500,1000,2000,5000,10000].find(b=>b>x);
+const HINT_RENDU='Compte en remontant : pars du prix et ajoute des pièces jusqu\'à arriver à la somme donnée par le client.';
+const money=v=>v>=500?`<span class="bn b${v/100}">${v/100} €</span>`:`<span class="cn c${v}">${v>=100?v/100+' €':v+' c'}</span>`;
+const mrow=list=>`<div class="mon">${list.map(money).join('')}</div>`;
+const rendu=(t,g)=>{const ch=g-t,d=dec(ch);return{ch,d,cor:[`${E(g)} − ${E(t)} = <b>${E(ch)}</b>`,`Je rends : ${dtxt(d)} (${cnt(d)} pièces/billets)`,`En comptant : ${compl(t,d)}`]}};
+
+const G={
+total1:{n:1,t:'Additionner un ticket',pro:'Enregistrer les articles',math:'Additionner',f(){
+  const L=shuffle(P1).slice(0,R(2,3)).map(([l,ps])=>{const q=R(1,2),pu=P(ps);return{l,q,pu,m:q*pu}}),tot=L.reduce((s,x)=>s+x.m,0);
+  return{ctx:'Un client passe en caisse. Calcule son ticket.',
+  tk:tk(P(SHOPS),L.map(x=>row(`${x.q} × ${x.l}<small>${E(x.pu)} l'un</small>`,'……')).join('')+row('TOTAL','……','tot')),
+  qs:['Calcule le prix de chaque ligne.','Calcule le total à payer.'],h:'2 × 1,50 €, c\'est 1,50 € + 1,50 €. Additionne d\'abord les euros, puis les centimes.',
+  cor:[...L.map(x=>`${x.l} : ${x.q} × ${E(x.pu)} = <b>${E(x.m)}</b>`),`Total : ${L.map(x=>E(x.m)).join(' + ')} = <b>${E(tot)}</b>`],key:tot,kl:'Total'}}},
+compte:{n:1,t:"Compter l'argent",pro:'Vérifier la somme reçue',math:'Additionner des pièces et billets',f(){
+  const L=Array.from({length:R(3,6)},()=>P([2000,1000,500,500,200,100,100,50])).sort((a,b)=>b-a),tot=L.reduce((a,b)=>a+b,0);
+  return{ctx:`Un client pose cet argent sur le comptoir :${mrow(L)}`,
+  tk:tk(P(SHOPS),row('Somme reçue','……','tot'),'Je compte avant d\'encaisser'),
+  qs:['Combien le client t\'a-t-il donné ?','Annonce la somme à voix haute au client.'],h:'Commence par les billets, puis ajoute les pièces une par une.',
+  cor:[`${L.map(v=>vl(v)).join(' + ')} = <b>${E(tot)}</b>`,`« Vous me donnez ${E(tot)}. »`],key:tot,kl:'Somme reçue'}}},
+rendu1:{n:1,t:'Rendre la monnaie (facile)',pro:'Encaisser et rendre la monnaie',math:'Soustraire',tray:1,f(){
+  const t=R(2,38)*50,g=bill(t),r=rendu(t,g);
+  return{ctx:`Le ticket affiche <b>${E(t)}</b>. Le client donne un billet de <b>${vl(g)}</b>.`,
+  tk:tk(P(SHOPS),row('TOTAL',E(t),'tot')+row('Le client donne',E(g))+row('JE RENDS','……','tot')),
+  qs:['Combien dois-tu rendre ?','Avec quelles pièces ou quels billets ? (utilise le tiroir-caisse)'],h:HINT_RENDU,cor:r.cor,key:r.ch,kl:'Je rends'}}},
+
+total2:{n:2,t:'Ticket avec centimes',pro:'Enregistrer les articles',math:'Multiplier et additionner des décimaux',f(){
+  const L=shuffle(P2).slice(0,3).map(([l,a,b])=>{const q=R(1,3),pu=rp(a,b);return{l,q,pu,m:q*pu}}),tot=L.reduce((s,x)=>s+x.m,0);
+  return{ctx:'Un client passe en caisse. Calcule son ticket.',
+  tk:tk(P(SHOPS),L.map(x=>row(`${x.q} × ${x.l}<small>${E(x.pu)} l'un</small>`,'……')).join('')+row('TOTAL','……','tot')),
+  qs:['Calcule le prix de chaque ligne.','Calcule le total à payer.'],h:'Pose les additions en colonnes : virgule sous virgule.',
+  cor:[...L.map(x=>`${x.l} : ${x.q} × ${E(x.pu)} = <b>${E(x.m)}</b>`),`Total : ${L.map(x=>E(x.m)).join(' + ')} = <b>${E(tot)}</b>`],key:tot,kl:'Total'}}},
+rendu2:{n:2,t:'Rendre la monnaie',pro:'Encaisser et rendre la monnaie',math:'Soustraire des décimaux',tray:1,f(){
+  let t=R(15,490)*10;if(t%500===0)t+=30;const g=bill(t),r=rendu(t,g);
+  return{ctx:`Le ticket affiche <b>${E(t)}</b>. Le client donne un billet de <b>${vl(g)}</b>.`,
+  tk:tk(P(SHOPS),row('TOTAL',E(t),'tot')+row('Le client donne',E(g))+row('JE RENDS','……','tot')),
+  qs:['Combien dois-tu rendre ?','Rends la monnaie avec le moins de pièces et billets possible (tiroir-caisse).'],h:HINT_RENDU,cor:r.cor,key:r.ch,kl:'Je rends'}}},
+fond:{n:2,t:'Compter le fond de caisse',pro:'Ouvrir la caisse',math:'Multiplier, additionner',f(){
+  const prev=P([50,60,80,100])*100,c={50:2*R(1,3),100:R(2,6),200:R(2,5)};let e=prev/100-(c[50]/2+c[100]+2*c[200]);
+  c[500]=R(1,3);e-=5*c[500];c[2000]=R(0,Math.floor(e/40));e-=20*c[2000];c[1000]=Math.floor(e/10);e-=10*c[1000];if(e>=5){c[500]++;e-=5}c[200]+=Math.floor(e/2);c[100]+=e%2;
+  if(Math.random()<.5){const d=P([1000,500,200,100]);c[d]+=c[d]>1&&Math.random()<.5?-1:1}
+  const t=csum(c),ec=t-prev;
+  return{ctx:`Le matin, tu comptes le tiroir. Il doit y avoir <b>${E(prev)}</b>.`,
+  tk:tk('Fiche de comptage',ctable(c,true),'Ouverture de caisse'),
+  qs:['Calcule le montant de chaque ligne.','Calcule le total.',`Est-ce qu'il y a bien ${E(prev)} ?`],h:'3 billets de 5 €, c\'est 3 × 5 € = 15 €.',
+  cor:[cLines(c),`Total = <b>${E(t)}</b>`,ec===0?'Oui, le compte est bon.':`Non : il y a ${E(Math.abs(ec))} en ${ec>0?'trop':'moins'}. Je recompte et je préviens le responsable.`],key:t,kl:'Total compté'}}},
+kilo:{n:2,t:'Prix au kilo',pro:'Peser un produit',math:'Proportionnalité simple',f(){
+  const l=P(FRUITS),g=P([250,500,500,1000,1500,2000]),pk=g===250?P([200,400,600]):g===1000||g===2000?P([200,250,300,350,400]):P([200,300,400]),m=pk*g/1000;
+  const help={250:'250 g, c\'est le quart d\'1 kg : divise par 4.',500:'500 g, c\'est la moitié d\'1 kg : divise par 2.',1000:'1 000 g = 1 kg : le prix ne change pas.',1500:'1,5 kg = 1 kg + la moitié d\'1 kg.',2000:'2 kg = 2 fois le prix d\'1 kg.'}[g];
+  return{ctx:`<b>${l}</b> à <b>${E(pk)} le kg</b>. La balance indique <b>${N(g)} g</b>.`,
+  tk:tk('Primeur du Marché',row(`${l}<small>${E(pk)} / kg</small>`,`${N(g)} g`)+row('À PAYER','……','tot'),'Pesée'),
+  qs:['Combien de kg cela fait-il ?','Calcule le prix à payer.'],h:help,
+  cor:[`${N(g)} g = <b>${N(g/1000)} kg</b>`,`${help} Prix = <b>${E(m)}</b>`],key:m,kl:'Prix à payer'}}},
+remise1:{n:2,t:'Remise simple',pro:'Appliquer une réduction',math:'10 % et 50 %',f(){
+  const r=P([10,50]),[l]=P(BIG),p=R(2,8)*1000,rm=p*r/100,net=p-rm;
+  return{ctx:`<b>${l}</b> à <b>${E(p)}</b>. Affiche en magasin : <b>−${r} %</b>.`,
+  tk:tk(P(SHOPS),row(l,E(p))+row(`Remise −${r} %`,'− ……')+row('À PAYER','……','tot')),
+  qs:['Calcule le montant de la remise.','Calcule le prix à payer.'],h:r===10?'10 %, c\'est diviser le prix par 10.':'50 %, c\'est la moitié du prix.',
+  cor:[`Remise = ${E(p)} ${r===10?'÷ 10':'÷ 2'} = <b>${E(rm)}</b>`,`À payer = ${E(p)} − ${E(rm)} = <b>${E(net)}</b>`],key:net,kl:'À payer'}}},
+
+remise2:{n:3,t:'Remise et rendu',pro:'Réduction puis encaissement',math:'Pourcentages 20 % et 25 %',tray:1,f(){
+  const r=P([20,25]),p=r===20?R(4,16)*500:R(5,20)*400,[l]=P(BIG),rm=p*r/100,net=p-rm,g=bill(net),re=rendu(net,g);
+  return{ctx:`<b>${l}</b> à <b>${E(p)}</b>, remise de <b>${r} %</b>. Le client paie avec un billet de <b>${vl(g)}</b>.`,
+  tk:tk(P(SHOPS),row(l,E(p))+row(`Remise −${r} %`,'− ……')+row('À PAYER','……','tot')+row('Le client donne',E(g))+row('JE RENDS','……','tot')),
+  qs:['Calcule la remise et le prix à payer.','Combien rends-tu ? Avec quoi ?'],h:r===20?'20 % = 2 fois 10 %. Calcule 10 % (÷ 10) puis double.':'25 %, c\'est le quart : divise le prix par 4.',
+  cor:[`Remise = ${E(p)} × ${r} ÷ 100 = ${E(rm)} → à payer <b>${E(net)}</b>`,...re.cor.slice(0,2)],key:re.ch,kl:'Je rends'}}},
+ecart:{n:3,t:'La caisse est-elle juste ?',pro:'Contrôler sa caisse',math:'Additionner, comparer',f(){
+  const F=P([50,100])*100,V=R(40,300)*100+P([0,50]),ec=P([0,0,-100,-200,100,-50,-500,50]),C=F+V+ec;
+  return{ctx:`Le matin, il y avait <b>${E(F)}</b> dans la caisse. Dans la journée, les clients ont payé <b>${E(V)}</b> en espèces. Le soir, tu comptes <b>${E(C)}</b>.`,
+  tk:tk(P(SHOPS),row('Fond du matin',E(F))+row('Ventes en espèces',E(V))+row('Il devrait y avoir','……','tot')+row('Compté le soir',E(C))+row('DIFFÉRENCE','……','tot'),'Contrôle de caisse'),
+  qs:['Combien devrait-il y avoir dans la caisse ?','Y a-t-il trop ou pas assez ? De combien ?','Que fais-tu ?'],h:'Il devrait y avoir : argent du matin + ventes en espèces.',
+  cor:[`${E(F)} + ${E(V)} = <b>${E(F+V)}</b>`,ec===0?'La caisse est <b>juste</b>.':`${E(C)} − ${E(F+V)} : il y a <b>${E(Math.abs(ec))} en ${ec>0?'trop':'moins'}</b>.`,'Je recompte, je note la différence et je préviens le responsable.'],key:ec,kl:'Différence'}}},
+mixte:{n:3,t:"Bon d'achat + espèces",pro:'Plusieurs moyens de paiement',math:'Soustractions enchaînées',tray:1,f(){
+  const B=P([1000,2000]),T=B+R(30,400)*10,re=T-B,g=bill(re),r=rendu(re,g);
+  return{ctx:`Total : <b>${E(T)}</b>. Le client donne un bon d'achat de <b>${E(B)}</b>, puis un billet de <b>${vl(g)}</b> pour le reste.`,
+  tk:tk(P(SHOPS),row('TOTAL',E(T),'tot')+row("Bon d'achat",'− '+E(B))+row('Reste à payer','……')+row('Le client donne',E(g))+row('JE RENDS','……','tot')),
+  qs:["Combien reste-t-il à payer après le bon d'achat ?",'Combien rends-tu ? Avec quoi ?'],h:"Enlève d'abord le bon d'achat du total.",
+  cor:[`${E(T)} − ${E(B)} = <b>${E(re)}</b>`,...r.cor.slice(0,2)],key:r.ch,kl:'Je rends'}}},
+lot:{n:3,t:'Promotion',pro:'Appliquer une offre',math:'Moitié, double',f(){
+  const two=Math.random()<.5,l=P(['Paquet de gâteaux','Lessive','Shampoing','Jus de fruits','Cahier']),p=two?R(1,10)*200:R(1,10)*100,q=two?2:3,tot=two?p+p/2:2*p;
+  return{ctx:`<b>${l}</b> à <b>${E(p)}</b>. Offre : <b>${two?'le 2e à moitié prix':'3 achetés = 2 payés'}</b>. Le client en prend ${q}.`,
+  tk:tk(P(SHOPS),row(`${q} × ${l}<small>${E(p)} l'un</small>`,E(q*p))+row('Promotion','− ……')+row('À PAYER','……','tot')),
+  qs:['Combien le client paie-t-il ?','Combien économise-t-il ?'],h:two?'Le 1er au prix normal, le 2e à moitié prix.':'Il paie seulement 2 produits sur 3.',
+  cor:[two?`${E(p)} + ${E(p/2)} = <b>${E(tot)}</b>`:`2 × ${E(p)} = <b>${E(tot)}</b>`,`Économie = ${E(q*p)} − ${E(tot)} = <b>${E(q*p-tot)}</b>`],key:tot,kl:'À payer'}}},
+manque:{n:3,t:'Il manque des pièces !',pro:'Gérer la monnaie du tiroir',math:'Décomposer autrement',tray:1,f(){
+  let t,g,ch,ex,d0,d1,i=0;do{ex=P([[200],[500],[50]]);t=R(15,195)*10;g=bill(t);ch=g-t;d0=dec(ch);d1=dec(ch,ex);i++}while(dtxt(d0)===dtxt(d1)&&i<40);
+  return{ctx:`Ticket : <b>${E(t)}</b>. Le client donne <b>${vl(g)}</b>. Il n'y a plus de ${ex[0]>=500?'billets':'pièces'} de <b>${vl(ex[0])}</b> dans le tiroir.`,
+  tk:tk(P(SHOPS),row('TOTAL',E(t),'tot')+row('Le client donne',E(g))+row('JE RENDS','……','tot'),`Tiroir : plus de ${vl(ex[0])}`),
+  qs:['Combien dois-tu rendre ?',`Comment rends-tu sans ${vl(ex[0])} ?`],h:`Remplace la ${ex[0]>=500?'billet':'pièce'} de ${vl(ex[0])} par plusieurs plus petites.`,
+  cor:[`${E(g)} − ${E(t)} = <b>${E(ch)}</b>`,`Normalement : ${dtxt(d0)}. Sans ${vl(ex[0])} : <b>${dtxt(d1)}</b>`],key:ch,kl:'Je rends',ex}}},
+appoint:{n:3,t:"Le client fait l'appoint",pro:'Relation client',math:'Comprendre le rendu',tray:1,f(){
+  const T=R(3,18)*100+50,g=bill(T),c0=g-T,c1=c0+50;
+  return{ctx:`Ticket : <b>${E(T)}</b>. Le client donne un billet de <b>${vl(g)}</b> et ajoute <b>une pièce de 50 c</b> : « Comme ça, c'est plus simple ! »`,
+  tk:tk(P(SHOPS),row('TOTAL',E(T),'tot')+row('Le client donne',E(g+50))+row('JE RENDS','……','tot')),
+  qs:['Combien le client t\'a-t-il donné en tout ?','Combien rends-tu ?','Pourquoi a-t-il ajouté 50 c ?'],h:'Additionne le billet et la pièce, puis enlève le prix.',
+  cor:[`${E(g)} + 0,50 € = <b>${E(g+50)}</b>`,`${E(g+50)} − ${E(T)} = <b>${E(c1)}</b> → ${dtxt(dec(c1))}`,`Sans la pièce, tu aurais rendu ${E(c0)} (${dtxt(dec(c0))}). Avec la pièce, il récupère un compte rond et moins de monnaie.`],key:c1,kl:'Je rends'}}}
+};
+const gen=k=>({...G[k].f(),k,n:G[k].n,t:G[k].t,pro:G[k].pro,math:G[k].math,tray:G[k].tray});
+const LV=['','Je débute','Je progresse','Je maîtrise'];
+const TRAY=[5000,2000,1000,500,200,100,50,20,10];let tray=[];
+const keysFor=l=>Object.keys(G).filter(k=>l==='0'||G[k].n==+l);
+const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+
+const DEF=['Inès','Lucas','Yanis','Maëlys','Noah','Sarah','Rayan','Léa','Adam','Jade','Enzo','Camille'];
+let S={names:DEF,pool:[...DEF],hist:[],scores:{},norep:true,lvl:'0'};
+try{const s=JSON.parse(localStorage.getItem('caisse-cointer-v1'));if(s&&Array.isArray(s.names))S={...S,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem('caisse-cointer-v1',JSON.stringify(S))}catch(e){}};
+let cur=null,who=[],t0=Date.now(),paused=false,el=0;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function fillType(){const ks=keysFor(S.lvl);$('#type').innerHTML='<option value="all">Tous les types</option>'+ks.map(k=>`<option value="${k}">${stars(G[k].n)} ${G[k].t}</option>`).join('')}
+function setLvl(l){S.lvl=l;document.querySelectorAll('#lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));fillType();save()}
+function newEx(){const v=$('#type').value,k=v&&v!=='all'?v:P(keysFor(S.lvl));cur=gen(k);render();t0=Date.now();el=0;paused=false}
+function render(){
+  tray=[];$('#tk').innerHTML=cur.tk;$('#ledLvl').textContent=stars(cur.n);
+  $('#exo').innerHTML=`<span class="badge">${stars(cur.n)} ${LV[cur.n]}</span><h3>${cur.t}</h3>
+  <ul class="tags"><li><b>Pro :</b> ${cur.pro}</li><li><b>Maths :</b> ${cur.math}</li></ul>
+  <p>${cur.ctx}</p><ol>${cur.qs.map(q=>`<li>${q}</li>`).join('')}</ol>
+  <div class="row"><label for="ans">${cur.kl} :</label><input id="ans" inputmode="decimal" placeholder="ex. 12,50" autocomplete="off"><button class="b2" id="bChk">Vérifier</button><span id="chk" aria-live="polite"></span></div>
+  <div class="row"><button class="b2" id="bHint">Coup de pouce</button><span id="hint" class="hint" hidden>${cur.h}</span></div>
+  ${cur.tray?`<div class="tray"><p><b>Tiroir-caisse :</b> clique sur les pièces et billets pour rendre la monnaie.</p><div class="tb">${TRAY.map(v=>`<button class="mb" data-m="${v}" aria-label="Ajouter ${vl(v)}" ${cur.ex&&cur.ex.includes(v)?'disabled title="Plus dans le tiroir"':''}>${money(v)}</button>`).join('')}</div><div class="tout" id="tout"></div><div class="row"><button class="b2" id="tUndo">Annuler le dernier</button><button class="b2" id="tClr">Vider</button><span id="tMsg" aria-live="polite"></span></div></div>`:''}
+  <div class="row"><button class="b2" id="bCor" aria-expanded="false">Afficher la correction</button><button class="b2" id="bPau">Pause chrono</button></div>
+  <ol class="cor" id="cor" hidden>${cur.cor.map(c=>`<li>${c}</li>`).join('')}</ol>
+  <div class="row"><span class="note">${who.length?'Résultat pour '+who.map(esc).join(' et ')+' :':'Tire un élève pour noter le résultat.'}</span><button class="b2 ok" data-r="ok" ${who.length?'':'disabled'}>Réussi</button><button class="b2 ko" data-r="ko" ${who.length?'':'disabled'}>À revoir</button></div>`;
+  if(cur.tray)drawTray();
+}
+function drawTray(){const s=tray.reduce((a,b)=>a+b,0),o=$('#tMsg'),m=cnt(dec(cur.key,cur.ex||[]));
+  $('#tout').innerHTML=tray.length?[...tray].sort((a,b)=>b-a).map(money).join('')+`<b class="tsum">= ${E(s)}</b>`:'<span class="note">Le rendu apparaît ici.</span>';
+  if(!tray.length){o.textContent='';o.className='';return}
+  if(s===cur.key){o.className='ok';o.textContent=tray.length===m?`Bravo, c'est juste ! (${m} pièces/billets, c'est le minimum)`:`C'est juste ! Tu as utilisé ${tray.length} pièces/billets ; on peut faire avec ${m}.`}
+  else if(s>cur.key){o.className='ko';o.textContent=`Trop : tu rends ${E(s-cur.key)} de trop.`}else{o.className='';o.textContent=`Encore ${E(cur.key-s)} à rendre.`}}
+const parseC=s=>{s=s.replace(/[€\s  ]/g,'').replace(',','.').replace('−','-');if(!/^-?\d+(\.\d{1,2})?$/.test(s))return null;return Math.round(parseFloat(s)*100)};
+$('#exo').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='bChk'){const v=parseC($('#ans').value),o=$('#chk');if(v===null){o.className='';o.textContent='Écris un montant, par ex. 12,50';return}const ok=Math.abs(v)===Math.abs(cur.key);o.className=ok?'ok':'ko';o.textContent=ok?'Bonne réponse !':'Pas encore : revois tes calculs.'}
+  if(b.id==='bHint'){const x=$('#hint');x.hidden=!x.hidden}
+  if(b.dataset.m){tray.push(+b.dataset.m);drawTray()}
+  if(b.id==='tUndo'){tray.pop();drawTray()}
+  if(b.id==='tClr'){tray=[];drawTray()}
+  if(b.id==='bCor'){const c=$('#cor'),h=!c.hidden;c.hidden=h;b.textContent=h?'Afficher la correction':'Masquer la correction';b.setAttribute('aria-expanded',!h)}
+  if(b.id==='bPau'){paused=!paused;if(!paused)t0=Date.now()-el*1000;b.textContent=paused?'Reprendre chrono':'Pause chrono'}
+  if(b.dataset.r){for(const n of who){S.scores[n]=S.scores[n]||{ok:0,ko:0};S.scores[n][b.dataset.r]++}save();drawSide();b.parentElement.querySelector('.note').textContent='Enregistré pour '+who.join(' et ')+'.';b.parentElement.querySelectorAll('[data-r]').forEach(x=>x.disabled=true)}
+});
+$('#exo').addEventListener('keydown',e=>{if(e.target.id==='ans'&&e.key==='Enter')$('#bChk').click()});
+setInterval(()=>{if(!paused)el=Math.floor((Date.now()-t0)/1000);$('#ledTime').textContent=String(Math.floor(el/60)).padStart(2,'0')+':'+String(el%60).padStart(2,'0')},500);
+
+function draw1(ex=[]){
+  if(!S.names.length)return null;
+  if(!S.norep)return P(S.names.filter(n=>!ex.includes(n)).length?S.names.filter(n=>!ex.includes(n)):S.names);
+  let p=S.pool.filter(n=>S.names.includes(n)&&!ex.includes(n));
+  if(!p.length){S.pool=[...S.names];S.hist=[];p=S.pool.filter(n=>!ex.includes(n));$('#ledLbl').textContent='NOUVEAU TOUR · TOUT LE MONDE EST PASSÉ'}
+  const n=P(p);S.pool.splice(S.pool.indexOf(n),1);return n;
+}
+function roll(txt,lbl,cb){
+  const o=$('#ledName');$('#ledLbl').textContent='TIRAGE EN COURS…';
+  const done=()=>{o.textContent=txt;$('#ledLbl').textContent=lbl;o.classList.remove('pop');void o.offsetWidth;o.classList.add('pop');cb&&cb()};
+  if(reduce||S.names.length<2)return done();
+  let i=0;const tick=()=>{if(i++<12){o.textContent=P(S.names);setTimeout(tick,35+i*i*1.6)}else done()};tick();
+}
+function drawStu(duo,then){
+  if(!S.names.length){$('#ledName').textContent='Liste vide';return}
+  const a=draw1(),b=duo&&S.names.length>1?draw1([a]):null;who=b?[a,b]:[a];
+  for(const n of who)S.hist.push(n);save();
+  roll(b?`${a} / ${b}`:a,b?`CAISSIER : ${a.toUpperCase()} · CLIENT : ${b.toUpperCase()}`:'AU TOUR DE',()=>{drawSide();then?then():render()});
+}
+document.querySelectorAll('#lvl button').forEach(b=>b.onclick=()=>setLvl(b.dataset.l));
+$('#type').onchange=newEx;
+$('#bEx').onclick=newEx;
+$('#bStu').onclick=()=>drawStu(false);
+$('#bDuo').onclick=()=>drawStu(true);
+$('#bAll').onclick=()=>drawStu(false,newEx);
+
+function drawSide(){
+  const h=$('#hist');h.innerHTML=S.hist.length?S.hist.map((n,i)=>`<li>${i+1}. ${esc(n)}</li>`).join(''):'<li>Personne n\'est encore passé.</li>';
+  $('#poolInfo').textContent=S.norep?`Encore ${S.pool.filter(n=>S.names.includes(n)).length} élève(s) à passer dans ce tour.`:'Tirage avec remise : un élève peut repasser.';
+  const rows=Object.entries(S.scores).sort((a,b)=>a[0].localeCompare(b[0],'fr'));
+  $('#scores').innerHTML=rows.length?rows.map(([n,s])=>{const t=s.ok+s.ko,p=t?Math.round(s.ok/t*100):0;return`<tr><td>${esc(n)}</td><td>${s.ok}</td><td>${s.ko}</td><td><div style="display:flex;gap:8px;align-items:center;justify-content:flex-end"><span>${p} %</span><div class="bar" style="width:80px"><i style="width:${p}%"></i></div></div></td></tr>`}).join(''):'<tr><td colspan="4" style="text-align:left;color:var(--mut)">Aucun résultat noté pour l\'instant.</td></tr>';
+}
+const ta=$('#names');ta.value=S.names.join('\n');
+ta.addEventListener('input',()=>{S.names=[...new Set(ta.value.split('\n').map(x=>x.trim()).filter(Boolean))];S.pool=S.names.filter(n=>!S.hist.includes(n));save();drawSide()});
+$('#norep').checked=S.norep;$('#norep').onchange=e=>{S.norep=e.target.checked;save();drawSide()};
+$('#rTir').onclick=()=>{S.pool=[...S.names];S.hist=[];who=[];save();drawSide();$('#ledName').textContent='Prêts ?';$('#ledLbl').textContent='AFFICHEUR CLIENT · TIRAGE AU SORT';render()};
+let armed=false;$('#rSc').onclick=e=>{if(!armed){armed=true;e.target.textContent='Confirmer l\'effacement';setTimeout(()=>{armed=false;e.target.textContent='Effacer le suivi'},4000);return}S.scores={};armed=false;e.target.textContent='Effacer le suivi';save();drawSide()};
+
+$('#sGo').onclick=()=>{
+  const l=$('#sLvl').value,n=+$('#sN').value;let ks=shuffle(keysFor(l));while(ks.length<n)ks=ks.concat(shuffle(keysFor(l)));
+  const L=ks.slice(0,n).map(gen);
+  $('#sOut').innerHTML=`<div class="sgrid">${L.map((x,i)=>`<div class="sx"><h4>Exercice ${i+1} · ${stars(x.n)} · ${x.t}</h4><p class="note">Pro : ${x.pro} · Maths : ${x.math}</p><p>${x.ctx}</p>${x.tk}<ol>${x.qs.map(q=>`<li>${q}</li>`).join('')}</ol></div>`).join('')}</div>
+  <div id="sCor"><h3>Corrigé</h3><div class="sgrid">${L.map((x,i)=>`<div class="sx"><h4>Exercice ${i+1} · ${x.t}</h4><ol>${x.cor.map(c=>`<li>${c}</li>`).join('')}</ol></div>`).join('')}</div></div>`;
+  $('#sMsg').textContent=`${n} exercices générés.`;
+};
+$('#sPr').onclick=()=>{if(!$('#sOut').innerHTML)$('#sGo').click();try{window.print()}catch(e){}$('#sMsg').textContent="Si rien ne s'ouvre, ouvrez le fichier .html dans votre navigateur puis Ctrl + P.";};
+
+fillType();setLvl(S.lvl);newEx();drawSide();
+}
+</script>
+</body>
+</html>
